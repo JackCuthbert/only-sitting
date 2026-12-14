@@ -276,7 +276,8 @@
     "sounds": "サウンド",
     "credit": "<title>{{title}}</title>（{{by}}、{{source}}）· <license>{{license}}</license>",
     "publicDomain": "パブリックドメイン",
-    "ambienceNote": "サウンドミキサーの音源は<blanket>Blanket</blanket>のものです。Blanketは一部を継ぎ目のないループに編集し、音量をそろえています。それぞれの音源には元のライセンスが適用されます。"
+    "bellsNote": "Only Sittingは、シンギングボウル、明るいチベットの鈴、チベットのシンギングボウルの録音を、きれいに鳴り始めるように編集しています。",
+    "ambienceNote": "サウンドミキサーの音源は<blanket>Blanket</blanket>のものです。Blanketは一部を継ぎ目のないループに編集し、音量をそろえています。"
   },
   "ambience": {
     "title": "サウンドミキサー",

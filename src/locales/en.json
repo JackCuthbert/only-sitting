@@ -283,7 +283,8 @@
     "sounds": "Sounds",
     "credit": "<title>{{title}}</title> by {{by}} on {{source}} · <license>{{license}}</license>",
     "publicDomain": "Public domain",
-    "ambienceNote": "The Sound mixer recordings come from <blanket>Blanket</blanket>, which edited some of them into seamless loops and evened out their volume. Each keeps its own licence."
+    "bellsNote": "Only Sitting edited the Singing Bowl, Bright Tibetan Bell and Tibetan Singing Bowl recordings so they start cleanly.",
+    "ambienceNote": "The Sound mixer recordings come from <blanket>Blanket</blanket>, which edited some of them into seamless loops and evened out their volume."
   },
   "ambience": {
     "title": "Sound mixer",

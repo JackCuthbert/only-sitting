@@ -290,7 +290,8 @@
     "sounds": "Suoni",
     "credit": "<title>{{title}}</title> di {{by}} su {{source}} · <license>{{license}}</license>",
     "publicDomain": "Pubblico dominio",
-    "ambienceNote": "Le registrazioni del Mixer dei suoni provengono da <blanket>Blanket</blanket>, che ne ha trasformate alcune in loop continui e ne ha uniformato il volume. Ognuna mantiene la propria licenza."
+    "bellsNote": "Only Sitting ha modificato le registrazioni della Campana tibetana, della Campanella tibetana brillante e della Campana tibetana profonda perché inizino in modo pulito.",
+    "ambienceNote": "Le registrazioni del Mixer dei suoni provengono da <blanket>Blanket</blanket>, che ne ha trasformate alcune in loop continui e ne ha uniformato il volume."
   },
   "ambience": {
     "title": "Mixer dei suoni",
