@@ -12,6 +12,7 @@ import {
   PiPlus,
   PiDeviceMobile,
   PiVideo,
+  PiVideoCameraSlash,
   PiSunDuotone,
   PiTrash,
   PiTelevision,
@@ -193,21 +194,28 @@ export function readOembed(body: unknown): {
   }
 }
 
-// Fill in the title and channel as soon as a video is added. The length
-// still comes from the player.
-async function fetchDetails(id: string) {
+// A video's title and channel from YouTube: null when YouTube has no video it
+// can embed, and neither when it cannot answer.
+async function lookUp(
+  id: string,
+): Promise<{ title?: string; channel?: string } | null> {
   const url = watchUrl(id)
-  let details: { title?: string; channel?: string }
   try {
     const res = await fetch(
       `https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(url)}`,
     )
-    if (!res.ok) return
-    details = readOembed(await res.json())
+    return res.ok ? readOembed(await res.json()) : null
   } catch {
     // Offline or blocked: the player fills these in later.
-    return
+    return {}
   }
+}
+
+// Fill in the title and channel as soon as a video is added. The length
+// still comes from the player.
+async function fetchDetails(id: string) {
+  const details = await lookUp(id)
+  if (!details?.title && !details?.channel) return
   updateVideo(id, (v) => ({
     ...v,
     ...(v.title || !details.title ? {} : { title: details.title }),
@@ -279,27 +287,60 @@ function VideoOptions({
   )
 }
 
-export function Library() {
+// The link and Use with bells fields that add a video to the library, on the
+// Library page and in the session sheet. onAdded gets the new video's id.
+// With onCancel, the fields sit bare in a dialog: Fetch shows the video, then
+// Save adds it.
+export function AddVideoForm({
+  bells: initialBells = false,
+  onAdded,
+  onCancel,
+}: {
+  bells?: boolean
+  onAdded?: (id: string, bells: boolean) => void
+  onCancel?: () => void
+}) {
   const { t } = useTranslation()
   const { videos } = useData()
-  const filter = useVideoFilter()
-  const shown = videos.filter(filter.matches)
   const [text, setText] = useState('')
-  const [bells, setBells] = useState(false)
+  const [bells, setBells] = useState(initialBells)
   const [error, setError] = useState<string>()
-  const [removing, setRemoving] = useState<Video | null>(null)
+  const [preview, setPreview] = useState<{
+    id: string
+    // null when YouTube has no such video, shown as a broken card.
+    details: { title?: string; channel?: string } | null
+  } | null>(null)
+  const [fetching, setFetching] = useState(false)
 
-  const add = (e: FormEvent) => {
-    e.preventDefault()
+  // The pasted video's id, or null after showing why it cannot be added.
+  const check = () => {
     const id = parseVideoId(text)
-    if (!id) return setError(t('library.notLink'))
-    if (videos.some((v) => v.youtubeId === id))
-      return setError(t('library.already'))
+    if (!id) setError(t('library.notLink'))
+    else if (videos.some((v) => v.youtubeId === id))
+      setError(t('library.already'))
+    else return id
+    return null
+  }
+
+  const look = async () => {
+    const id = check()
+    if (!id) return
+    setError(undefined)
+    setFetching(true)
+    setPreview({ id, details: await lookUp(id) })
+    setFetching(false)
+  }
+
+  const save = (
+    id: string,
+    details: { title?: string; channel?: string } = {},
+  ) => {
     update((data) => ({
       ...data,
       videos: [
         {
           youtubeId: id,
+          ...details,
           ...(bells ? { bells } : {}),
           unavailable: false,
           useCount: 0,
@@ -309,47 +350,128 @@ export function Library() {
       ],
     }))
     setText('')
-    setBells(false)
+    setBells(initialBells)
     setError(undefined)
-    void fetchDetails(id)
+    setPreview(null)
+    if (!details.title) void fetchDetails(id)
+    onAdded?.(id, bells)
   }
+
+  const add = (e: FormEvent) => {
+    e.preventDefault()
+    const id = check()
+    if (id) save(id)
+  }
+
+  const link = (
+    <Input
+      aria-label={t('library.link')}
+      placeholder={t('library.paste')}
+      // Only in the dialog: the Library page opens on its videos.
+      autoFocus={onCancel !== undefined}
+      // Read-only, not disabled, so focus stays and Enter can save.
+      readOnly={fetching}
+      value={text}
+      onChange={(e) => {
+        setText(e.currentTarget.value)
+        setPreview(null)
+      }}
+    />
+  )
+  const bellsField = (
+    <Field label={t('library.bells')} hint={t('library.bellsHint')} inline>
+      <Switch label={t('library.bells')} checked={bells} onChange={setBells} />
+    </Field>
+  )
+  const note = error ? (
+    <Note tone="error" role="alert">
+      {error}
+    </Note>
+  ) : null
+
+  if (onCancel)
+    return (
+      <form
+        className="add-dialog"
+        onSubmit={(e) => {
+          e.preventDefault()
+          if (preview?.details) save(preview.id, preview.details)
+          else void look()
+        }}
+      >
+        <Field label={t('library.link')} hint={t('library.linkHint')}>
+          <div className="add">
+            {link}
+            <Button
+              disabled={!text.trim() || fetching}
+              onClick={() => void look()}
+            >
+              {t('library.fetch')}
+            </Button>
+          </div>
+          {preview && !preview.details ? (
+            <div className="video-card video-card-broken" role="alert">
+              <PiVideoCameraSlash aria-hidden="true" />
+              <span className="video-card-title">{t('library.notFound')}</span>
+              <span className="video-card-meta">{preview.id}</span>
+            </div>
+          ) : preview?.details ? (
+            <div
+              className="video-card"
+              style={{ backgroundImage: `url(${thumbnail(preview.id)})` }}
+            >
+              <span className="video-card-title">
+                {preview.details.title ?? preview.id}
+              </span>
+              {preview.details.channel ? (
+                <span className="video-card-meta">
+                  {preview.details.channel}
+                </span>
+              ) : null}
+            </div>
+          ) : null}
+        </Field>
+        {bellsField}
+        {note}
+        <div className="dialog-actions">
+          <Button onClick={onCancel}>{t('common.cancel')}</Button>
+          <Button type="submit" variant="primary" disabled={!preview?.details}>
+            {t('common.save')}
+          </Button>
+        </div>
+      </form>
+    )
+
+  return (
+    <>
+      <Panel>
+        <Field label={t('library.link')} hint={t('library.linkHint')}>
+          <form className="add" onSubmit={add}>
+            {link}
+            <Button type="submit">
+              <PiPlus />
+              {t('library.addButton')}
+            </Button>
+          </form>
+        </Field>
+        {bellsField}
+      </Panel>
+      {note}
+    </>
+  )
+}
+
+export function Library() {
+  const { t } = useTranslation()
+  const { videos } = useData()
+  const filter = useVideoFilter()
+  const shown = videos.filter(filter.matches)
+  const [removing, setRemoving] = useState<Video | null>(null)
 
   return (
     <Page title={t('library.title')}>
       <Section title={t('library.add')}>
-        <Panel>
-          <Field label={t('library.link')} hint={t('library.linkHint')}>
-            <form className="add" onSubmit={add}>
-              <Input
-                aria-label={t('library.link')}
-                placeholder={t('library.paste')}
-                autoFocus
-                value={text}
-                onChange={(e) => setText(e.currentTarget.value)}
-              />
-              <Button type="submit">
-                <PiPlus />
-                {t('library.addButton')}
-              </Button>
-            </form>
-          </Field>
-          <Field
-            label={t('library.bells')}
-            hint={t('library.bellsHint')}
-            inline
-          >
-            <Switch
-              label={t('library.bells')}
-              checked={bells}
-              onChange={setBells}
-            />
-          </Field>
-        </Panel>
-        {error ? (
-          <Note tone="error" role="alert">
-            {error}
-          </Note>
-        ) : null}
+        <AddVideoForm />
       </Section>
       <Section
         title={t('library.videos')}

@@ -198,40 +198,97 @@ describe('App', () => {
     fireEvent.click(screen.getByRole('radio', { name: /^Bells/ }))
   })
 
-  it('links to the Library from the video list', async () => {
+  it('adds a video from the video list and picks it', async () => {
+    vi.stubGlobal('fetch', () =>
+      Promise.resolve(
+        new Response(JSON.stringify({ title: 'Rain', author_name: 'Sky' })),
+      ),
+    )
     render(<App />)
     fireEvent.click(screen.getByRole('button', { name: /^Adjust/ }))
     fireEvent.click(await screen.findByRole('radio', { name: /^Video/ }))
-    fireEvent.click(await screen.findByRole('link', { name: 'Add video' }))
+    fireEvent.click(
+      (await screen.findAllByRole('button', { name: 'Add video' }))[0]!,
+    )
+    const dialog = await screen.findByRole('dialog', { name: 'Add a Video' })
+    // A video session's list leaves Use with bells off.
+    expect(
+      within(dialog).getByRole<HTMLInputElement>('switch', {
+        name: 'Use with bells',
+      }).checked,
+    ).toBe(false)
+    fireEvent.change(
+      within(dialog).getByRole('textbox', { name: 'YouTube link' }),
+      { target: { value: 'https://youtu.be/dQw4w9WgXcQ' } },
+    )
+    // Save waits for Fetch, which shows the video first.
+    const save = within(dialog).getByRole<HTMLButtonElement>('button', {
+      name: 'Save',
+    })
+    expect(save.disabled).toBe(true)
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Fetch' }))
+    expect(await within(dialog).findByText('Rain')).toBeTruthy()
+    expect(within(dialog).getByText('Sky')).toBeTruthy()
+    expect(getData().videos.some((v) => v.youtubeId === 'dQw4w9WgXcQ')).toBe(
+      false,
+    )
+    fireEvent.click(save)
+    expect(getData().videos[0]).toMatchObject({
+      youtubeId: 'dQw4w9WgXcQ',
+      title: 'Rain',
+      channel: 'Sky',
+    })
+    expect(getData().setup.videoId).toBe('dQw4w9WgXcQ')
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog', { name: 'Add a Video' })).toBeNull(),
+    )
+    // The sheet stays open, and the + button stays beside Change.
+    expect(screen.getByRole('button', { name: 'Change' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Add video' })).toBeTruthy()
+
+    // The background video list turns Use with bells on.
+    fireEvent.click(screen.getByRole('radio', { name: /^Bells/ }))
+    fireEvent.click(
+      await screen.findByRole('button', { name: /^Background video/ }),
+    )
+    fireEvent.click(
+      (await screen.findAllByRole('button', { name: 'Add video' }))[0]!,
+    )
+    const bells = await screen.findByRole('dialog', { name: 'Add a Video' })
+    expect(
+      within(bells).getByRole<HTMLInputElement>('switch', {
+        name: 'Use with bells',
+      }).checked,
+    ).toBe(true)
+
+    // A link YouTube does not know shows why, and no card.
+    vi.stubGlobal('fetch', () =>
+      Promise.resolve(new Response('Not Found', { status: 404 })),
+    )
+    fireEvent.change(
+      within(bells).getByRole('textbox', { name: 'YouTube link' }),
+      { target: { value: 'https://youtu.be/aaaaaaaaaaa' } },
+    )
+    fireEvent.click(within(bells).getByRole('button', { name: 'Fetch' }))
+    // A broken card in the preview's place.
+    expect((await within(bells).findByRole('alert')).textContent).toBe(
+      'That video was not found, or it cannot play here.aaaaaaaaaaa',
+    )
+    expect(
+      within(bells).getByRole<HTMLButtonElement>('button', { name: 'Save' })
+        .disabled,
+    ).toBe(true)
+
+    // The Library link closes the sheet as it leaves.
+    fireEvent.click(within(bells).getByRole('link', { name: 'Library' }))
     await waitFor(() => expect(location.hash).toBe('#/library'))
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
-    // Ready to paste a link.
-    expect(document.activeElement).toBe(
-      screen.getByRole('textbox', { name: 'YouTube link' }),
-    )
-
+    history.replaceState(null, '', location.pathname)
     update((data) => ({
       ...data,
-      setup: { ...data.setup, source: 'bells' },
-      videos: [
-        {
-          youtubeId: 'dQw4w9WgXcQ',
-          title: 'Rain',
-          unavailable: false,
-          useCount: 0,
-          createdAt: '2026-01-01T00:00:00.000Z',
-        },
-      ],
+      setup: { ...data.setup, videoId: null },
+      videos: [],
     }))
-    history.replaceState(null, '', location.pathname)
-    cleanup()
-    render(<App />)
-    fireEvent.click(screen.getByRole('button', { name: /^Adjust/ }))
-    fireEvent.click(await screen.findByRole('radio', { name: /^Video/ }))
-    const add = await screen.findByRole('link', { name: 'Add video' })
-    expect(add.getAttribute('href')).toBe('#/library')
-    fireEvent.click(screen.getByRole('radio', { name: /^Bells/ }))
-    update((data) => ({ ...data, videos: [] }))
   })
 
   it('marks a video for bells and picks it as a background video', async () => {
@@ -271,7 +328,13 @@ describe('App', () => {
     fireEvent.click(screen.getByRole('button', { name: /^Adjust/ }))
     // A marked video is not a video session of its own.
     fireEvent.click(await screen.findByRole('radio', { name: /^Video/ }))
-    expect(await screen.findByRole('link', { name: 'Add video' })).toBeTruthy()
+    // An empty list has one Add video button, and its text links to the Library.
+    expect(
+      (await screen.findAllByRole('button', { name: 'Add video' })).length,
+    ).toBe(1)
+    expect(
+      screen.getByRole('link', { name: 'Library' }).getAttribute('href'),
+    ).toBe('#/library')
     fireEvent.click(screen.getByRole('radio', { name: /^Bells/ }))
     fireEvent.click(
       await screen.findByRole('button', { name: /^Background video/ }),

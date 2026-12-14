@@ -604,19 +604,21 @@ export function Dialog({
   onOpenChange,
   title,
   description,
+  wide,
   children,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   title: string
-  description?: string
+  description?: ReactNode
+  wide?: boolean
   children: ReactNode
 }) {
   return (
     <BaseDialog.Root open={open} onOpenChange={onOpenChange}>
       <BaseDialog.Portal>
         <BaseDialog.Backdrop className="backdrop backdrop-dialog" forceRender />
-        <BaseDialog.Popup className="dialog panel">
+        <BaseDialog.Popup className={cx('dialog panel', wide && 'dialog-wide')}>
           <BaseDialog.Title className="dialog-title">{title}</BaseDialog.Title>
           {description ? (
             <BaseDialog.Description className="dialog-text">
