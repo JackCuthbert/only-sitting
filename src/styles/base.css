@@ -22,6 +22,17 @@ body {
     sans-serif;
   overflow: hidden;
 }
+/* A link in text keeps the text's colour, with a green underline: green
+   marks shapes, never text. Links with a class, such as buttons, style
+   themselves. */
+a:not([class]) {
+  color: inherit;
+  text-decoration: underline 1px var(--accent);
+  text-underline-offset: 3px;
+}
+a:not([class]):hover {
+  text-decoration-thickness: 2px;
+}
 button {
   font: inherit;
   color: inherit;
