@@ -12,6 +12,7 @@ Only Sitting is a meditation timer that runs in the browser. It has no server: a
 | [`docs/translations.md`](docs/translations.md) | How text is translated, the language files, detection and the language menu                                                                          |
 | [`docs/design.md`](docs/design.md)             | Typeface, design tokens, shared components, colour roles, and how the session sheet animates: read it before you add or change anything in the sheet |
 | [`docs/icons.md`](docs/icons.md)               | Icons, link previews, meta tags and README screenshots                                                                                               |
+| [`docs/sounds.md`](docs/sounds.md) | The bell and Sound mixer files, how the bells are edited, and what a new sound needs to match them |
 
 ## Tasks
 
