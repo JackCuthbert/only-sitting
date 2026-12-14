@@ -2,6 +2,7 @@
 
 The Temple Bell and Singing Bowl files are the bells used by meditation-timer.com.
 Each has a short version (`bell-N.mp3`) and a long version (`bell-N-long.mp3`).
+The Singing Bowl files are trimmed so the strike starts 5 milliseconds in.
 The edited files are encoded with LAME at `-V 0`, its highest-quality setting.
 The Bright Tibetan Bell has one file, `bell-3.mp3`, for both. It is Freesound's high-quality MP3 preview of the sound, faded in over its first 6 milliseconds to remove a click at the strike.
 The Tibetan Singing Bowl has one file, `bell-4.mp3`, for both. It is cut from Freesound's high-quality MP3 preview of the sound: it starts 5 milliseconds before the strike, softens the strike's first 60 milliseconds, and fades out over its last 6 seconds.
