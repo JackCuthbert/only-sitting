@@ -1003,6 +1003,7 @@ export function About() {
         </Panel>
       </Section>
       <Section title={t('about.sounds')}>
+        <h3>{t('setup.bells')}</h3>
         <Panel>
           {CREDITS.map((c) => (
             <Row
@@ -1011,6 +1012,10 @@ export function About() {
               meta={<CreditLine credit={c} />}
             />
           ))}
+        </Panel>
+        <p className="muted">{t('about.bellsNote')}</p>
+        <h3>{t('ambience.title')}</h3>
+        <Panel>
           {AMBIENCE.flatMap((id) =>
             AMBIENCE_CREDITS[id].map((c) => (
               <Row

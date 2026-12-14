@@ -112,6 +112,16 @@
 .section > * + * {
   margin-top: 18px;
 }
+/* A group inside a section, such as the Bells and Sound mixer credits. */
+.section > h3 {
+  margin: 28px 0 10px 4px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--muted);
+}
+.section > h3 + * {
+  margin-top: 0;
+}
 .section > .section-head + * {
   margin-top: 0;
 }
