@@ -896,6 +896,41 @@
     opacity 0.3s ease,
     transform 0.5s var(--ease);
 }
+.dialog-wide {
+  width: min(520px, calc(100vw - 32px));
+}
+/* Add a video in the session sheet: the fields without a panel around them */
+.add-dialog .field {
+  padding-inline: 0;
+}
+.add-dialog .field + .field {
+  border-top: 0;
+}
+.add-dialog .video-card {
+  margin-top: 12px;
+}
+/* A video YouTube does not have: the card's shape, empty and dashed */
+.video-card-broken {
+  align-content: center;
+  justify-items: center;
+  padding: 16px;
+  text-align: center;
+  color: var(--muted);
+  border: 1px dashed var(--line-strong);
+}
+.video-card-broken::before {
+  content: none;
+}
+.video-card-broken svg {
+  font-size: 32px;
+}
+.video-card-broken .video-card-title {
+  font-size: var(--text-md);
+}
+.video-card-broken .video-card-meta {
+  color: inherit;
+  font-size: var(--text-sm);
+}
 .dialog[data-starting-style],
 .dialog[data-ending-style] {
   opacity: 0;

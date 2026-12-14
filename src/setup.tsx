@@ -53,7 +53,7 @@ import {
   useState,
   type ReactNode,
 } from 'react'
-import { useTranslation } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
 import { Drawer } from '@base-ui/react/drawer'
 import {
   AMBIENCE,
@@ -93,6 +93,7 @@ import {
   type Video,
 } from './store'
 import { NoMatch, useVideoFilter, VideoFilter } from './filter'
+import { AddVideoForm } from './pages'
 import { Timeline } from './timeline'
 import {
   Button,
@@ -688,8 +689,8 @@ function VideoOptions({
 }
 
 // A video list: the videos for a video session, or with bells, the videos
-// marked for bells. onLibrary closes the sheet as a link leaves for the
-// Library page.
+// marked for bells. The + button adds a video without leaving the sheet; its
+// dialog links to the Library, and onLibrary closes the sheet as it leaves.
 function VideoSection({
   value,
   bells,
@@ -715,6 +716,9 @@ function VideoSection({
   // opens the list again.
   const picked = usable.find((v) => v.youtubeId === value)
   const [changing, setChanging] = useState(false)
+  const [adding, setAdding] = useState(false)
+  // oxlint-disable-next-line jsx-a11y/anchor-has-content -- Trans fills it
+  const libraryLink = <a href="#/library" onClick={onLibrary} />
   const listing = changing || !picked
   const option = (v: Video) => ({
     value: v.youtubeId,
@@ -729,31 +733,41 @@ function VideoSection({
     <Section
       title={t('setup.video')}
       aside={
-        usable.length === 0 ? null : !listing ? (
-          <Button variant="ghost" size="sm" onClick={() => setChanging(true)}>
-            {t('setup.change')}
-          </Button>
-        ) : (
+        // An empty list has its own Add video button.
+        usable.length === 0 ? null : (
           <span className="field-actions">
-            {picked ? (
+            {!listing ? (
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={() => setChanging(false)}
+                onClick={() => setChanging(true)}
               >
-                {t('common.cancel')}
+                {t('setup.change')}
               </Button>
-            ) : null}
-            <VideoFilter filter={filter} />
+            ) : (
+              <>
+                {picked ? (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setChanging(false)}
+                  >
+                    {t('common.cancel')}
+                  </Button>
+                ) : null}
+                <VideoFilter filter={filter} />
+              </>
+            )}
             <Tooltip label={t('setup.addVideo')}>
-              <a
-                href="#/library"
-                className={`${buttonClass('ghost', 'sm')} btn-icon`}
+              <Button
+                variant="ghost"
+                size="sm"
+                className="btn-icon"
                 aria-label={t('setup.addVideo')}
-                onClick={onLibrary}
+                onClick={() => setAdding(true)}
               >
                 <PiPlus />
-              </a>
+              </Button>
             </Tooltip>
           </span>
         )
@@ -763,17 +777,16 @@ function VideoSection({
         <SkeletonEmpty
           title={t(bells ? 'setup.noBellVideos' : 'setup.noVideos')}
           action={
-            <a
-              href="#/library"
-              className={buttonClass('secondary', 'sm')}
-              onClick={onLibrary}
-            >
+            <Button size="sm" onClick={() => setAdding(true)}>
               <PiPlus />
               {t('setup.addVideo')}
-            </a>
+            </Button>
           }
         >
-          {t(bells ? 'setup.markInLibrary' : 'setup.addOnLibrary')}
+          <Trans
+            i18nKey={bells ? 'setup.markInLibrary' : 'setup.addOnLibrary'}
+            components={{ library: libraryLink }}
+          />
         </SkeletonEmpty>
       ) : (
         <>
@@ -815,6 +828,31 @@ function VideoSection({
           )}
         </>
       )}
+      <Dialog
+        open={adding}
+        onOpenChange={setAdding}
+        title={t('library.add')}
+        description={
+          <Trans
+            i18nKey="library.addHint"
+            components={{ library: libraryLink }}
+          />
+        }
+        wide
+      >
+        <AddVideoForm
+          bells={bells}
+          onCancel={() => setAdding(false)}
+          onAdded={(id, marked) => {
+            setAdding(false)
+            // Pick it when it belongs in this list.
+            if (marked === bells) {
+              setChanging(false)
+              onChange(id)
+            }
+          }}
+        />
+      </Dialog>
     </Section>
   )
 }
