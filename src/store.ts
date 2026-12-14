@@ -70,7 +70,10 @@ export interface Data {
   sessions: Session[]
 }
 
-const KEY = 'chill'
+const KEY = 'only-sitting'
+// The key from before the rename. Read when KEY is missing; each save moves
+// the data to KEY and removes it.
+const OLD_KEY = 'chill'
 const FILE_KIND = 'chill-backup'
 const FILE_VERSION = 1
 
@@ -298,7 +301,7 @@ export function readData(v: unknown): Data | null {
 
 function load(): Data {
   try {
-    const raw = localStorage.getItem(KEY)
+    const raw = localStorage.getItem(KEY) ?? localStorage.getItem(OLD_KEY)
     if (raw !== null) return readData(JSON.parse(raw)) ?? defaults()
   } catch {
     // unreadable storage falls back to the defaults
@@ -314,6 +317,7 @@ export const getData = () => data
 export function update(change: (current: Data) => Data) {
   data = change(data)
   localStorage.setItem(KEY, JSON.stringify(data))
+  localStorage.removeItem(OLD_KEY)
   for (const listener of listeners) listener()
 }
 

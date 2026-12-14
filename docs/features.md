@@ -13,4 +13,4 @@
 
 ## Data
 
-All data lives in `localStorage` under the key `chill`. The bell sounds and their credits are in `public/sounds`, and the ambience sounds and theirs in `public/nature`.
+All data lives in `localStorage` under the key `only-sitting`. Data saved before under the old key, `chill`, is read when `only-sitting` is missing, and the next save moves it to `only-sitting` and removes `chill`. The bell sounds and their credits are in `public/sounds`, and the ambience sounds and theirs in `public/nature`.

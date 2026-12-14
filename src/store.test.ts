@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { stats } from './stats'
 import {
   defaults,
@@ -194,5 +194,23 @@ describe('stats', () => {
     const s = stats([session('1', at(9)), session('2', at(8))], now)
     expect(s.streakDays).toBe(2)
     expect(s.todayCount).toBe(0)
+  })
+})
+
+describe('storage', () => {
+  it('reads data saved under the old key and moves it on the next save', async () => {
+    localStorage.clear()
+    localStorage.setItem('chill', JSON.stringify(withData({ theme: 'dark' })))
+    vi.resetModules()
+    const store = await import('./store')
+    expect(store.getData().theme).toBe('dark')
+
+    store.update((data) => data)
+    expect(localStorage.getItem('chill')).toBeNull()
+    expect(
+      JSON.parse(localStorage.getItem('only-sitting') ?? '{}'),
+    ).toMatchObject({
+      theme: 'dark',
+    })
   })
 })
