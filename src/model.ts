@@ -1,13 +1,14 @@
 import i18n from './i18n'
 
-export type BellSound = 'temple' | 'bowl' | 'zen'
+export type BellSound = 'temple' | 'bowl' | 'zen' | 'deep'
 
-export const SOUNDS: BellSound[] = ['temple', 'bowl', 'zen']
+export const SOUNDS: BellSound[] = ['temple', 'bowl', 'zen', 'deep']
 
 export const BELLS: Record<BellSound, { short: string; long: string }> = {
   temple: { short: '/sounds/bell-1.mp3', long: '/sounds/bell-1-long.mp3' },
   bowl: { short: '/sounds/bell-2.mp3', long: '/sounds/bell-2-long.mp3' },
-  zen: { short: '/sounds/bell-3.mp3', long: '/sounds/bell-3-long.mp3' },
+  zen: { short: '/sounds/bell-3.mp3', long: '/sounds/bell-3.mp3' },
+  deep: { short: '/sounds/bell-4.mp3', long: '/sounds/bell-4.mp3' },
 }
 
 export const bellName = (sound: BellSound) => i18n.t(`bells.${sound}.name`)

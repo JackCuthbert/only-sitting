@@ -25,7 +25,9 @@ describe('constants', () => {
   it('maps bells to files', () => {
     expect(BELLS.temple.short).toBe('/sounds/bell-1.mp3')
     expect(BELLS.bowl.long).toBe('/sounds/bell-2-long.mp3')
-    expect(bellName('zen')).toBe('Zen Bell')
+    expect(BELLS.zen.long).toBe('/sounds/bell-3.mp3')
+    expect(bellName('zen')).toBe('Bright Tibetan Bell')
+    expect(BELLS.deep.long).toBe('/sounds/bell-4.mp3')
   })
   it('lists presets, durations and warm-ups', () => {
     expect(

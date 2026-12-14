@@ -41,9 +41,14 @@
       "tone": "Tono medio"
     },
     "zen": {
-      "name": "Campana zen",
-      "short": "Zen",
-      "tone": "Tono alto"
+      "name": "Campanella tibetana brillante",
+      "short": "Tibetana brillante",
+      "tone": "Tono brillante"
+    },
+    "deep": {
+      "name": "Campana tibetana profonda",
+      "short": "Tibetana profonda",
+      "tone": "Tono profondo"
     }
   },
   "seeds": {

@@ -343,6 +343,9 @@ nav button[aria-current='page'] {
 .chill-ring-zen {
   border-color: var(--zen);
 }
+.chill-ring-deep {
+  border-color: var(--deep);
+}
 .chill-bloom {
   animation: bloom 3s cubic-bezier(0.25, 0.6, 0.35, 1) both;
 }
@@ -663,6 +666,9 @@ nav button[aria-current='page'] {
 }
 .chill-bell-zen {
   --c: var(--zen);
+}
+.chill-bell-deep {
+  --c: var(--deep);
 }
 .chill-track-bell {
   position: absolute;

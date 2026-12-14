@@ -593,11 +593,19 @@ const CREDITS = [
   },
   {
     bell: 'zen' as const,
-    title: 'Bell 3',
-    by: 'kerri',
+    title: 'Bright Tibetan Bell Ding B Note - cleaner',
+    by: 'steaq',
     source: 'Freesound',
-    url: 'https://freesound.org/people/kerri/sounds/27421/',
-    license: CC_BY_3,
+    url: 'https://freesound.org/people/steaq/sounds/346328/',
+    license: CC0,
+  },
+  {
+    bell: 'deep' as const,
+    title: 'Tibetan singing bowl',
+    by: 'enhuber',
+    source: 'Freesound',
+    url: 'https://freesound.org/people/enhuber/sounds/400819/',
+    license: CC0,
   },
 ]
 
