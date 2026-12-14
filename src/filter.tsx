@@ -1,4 +1,4 @@
-import { LuListFilter } from 'react-icons/lu'
+import { PiFunnelSimple } from 'react-icons/pi'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Popover } from '@base-ui/react/popover'
@@ -52,7 +52,7 @@ export function VideoFilter({
       <Popover.Trigger
         className={buttonClass(open ? 'secondary' : 'ghost', 'sm')}
       >
-        <LuListFilter />
+        <PiFunnelSimple />
         {t('setup.filter')}
         {filter.on ? (
           <span

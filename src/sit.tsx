@@ -1,11 +1,11 @@
 import { Popover } from '@base-ui/react/popover'
 import {
-  LuSquare,
-  LuPause,
-  LuPlay,
-  LuSlidersHorizontal,
-  LuVolume2,
-} from 'react-icons/lu'
+  PiStop,
+  PiPause,
+  PiPlay,
+  PiSlidersHorizontal,
+  PiSpeakerHigh,
+} from 'react-icons/pi'
 import {
   useEffect,
   useEffectEvent,
@@ -29,7 +29,9 @@ import {
   AMBIENCE_ICONS,
   guidedVideo,
   SetupSheet,
+  Summary,
   summary,
+  summaryParts,
   underVideo,
 } from './setup'
 import { preloadBells } from './sounds'
@@ -46,7 +48,7 @@ import { Button, buttonClass, Confirm, cx, Field, Note, Slider } from './ui'
 
 function blockedReason(setup: Setup, video: Video | undefined) {
   if (setup.source === 'bells') return undefined
-  if (!video) return i18n.t('sit.pickVideo')
+  if (!video) return i18n.t('setup.noVideo')
   if (video.unavailable) return i18n.t('sit.unavailable')
   if (!video.durationSeconds) return i18n.t('sit.waiting')
   return undefined
@@ -156,7 +158,7 @@ function VolumeControl({
         className={`${buttonClass('ghost')} btn-icon`}
         aria-label={t('setup.volume')}
       >
-        <LuVolume2 />
+        <PiSpeakerHigh />
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Positioner
@@ -315,11 +317,11 @@ function RunBar({
               shown={paused ? 1 : 0}
               labels={[
                 <>
-                  <LuPause />
+                  <PiPause />
                   {t('sit.pause')}
                 </>,
                 <>
-                  <LuPlay />
+                  <PiPlay />
                   {t('sit.resume')}
                 </>,
               ]}
@@ -327,7 +329,7 @@ function RunBar({
           </Button>
         ) : null}
         <Button variant="ghost" onClick={onEnd}>
-          <LuSquare />
+          <PiStop />
           {t('sit.end')}
         </Button>
       </div>
@@ -545,7 +547,12 @@ export function Sit({
         <>
           <Stage
             mode="setup"
-            time={formatClock(duration)}
+            // A video session shows no time until its video's length is known.
+            time={
+              usingVideo && !video?.durationSeconds
+                ? '--:--'
+                : formatClock(duration)
+            }
             progress={0}
             still={away}
             clockRef={clock}
@@ -566,10 +573,13 @@ export function Sit({
               title={sessionText}
               onClick={() => setSheet(true)}
             >
-              <span>{sessionText}</span>
-              <LuSlidersHorizontal />
+              {/* The dial shows the length, so the line leaves it out. The
+                  session's name is in the label and tooltip. */}
+              <Summary parts={summaryParts(setup, videos, false)} />
+              <PiSlidersHorizontal />
             </button>
-            {blocked ? <Note>{blocked}</Note> : null}
+            {/* With no video picked, the line above asks for one. */}
+            {blocked && video ? <Note>{blocked}</Note> : null}
           </div>
         </>
       )}

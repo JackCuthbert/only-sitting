@@ -416,9 +416,11 @@ nav button[aria-current='page'] {
 /* The session in words; click it to adjust. */
 .session-summary {
   display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
   align-items: center;
-  gap: 8px;
-  max-width: min(440px, calc(100vw - 32px));
+  gap: 4px 14px;
+  max-width: min(640px, calc(100vw - 32px));
   padding: 6px 10px;
   border-radius: var(--r);
   font-size: var(--text-sm);
@@ -428,12 +430,9 @@ nav button[aria-current='page'] {
     background 0.2s,
     color 0.2s;
 }
-/* A long video title ends in an ellipsis; the full text is in the tooltip. */
-.session-summary span {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+/* The parts stay in line with the icon after them, and wrap with it. */
+.session-summary .summary {
+  display: contents;
 }
 .session-summary:hover {
   color: var(--ink);
@@ -686,6 +685,10 @@ nav button[aria-current='page'] {
 .chill-track-bell-fixed {
   cursor: default;
 }
+/* The start and end bells cannot move, so they do not grow on hover. */
+.chill-track-bell-fixed:hover {
+  transform: none;
+}
 .chill-track-bell-selected {
   box-shadow:
     0 0 0 3px var(--ring, var(--surface)),
@@ -809,7 +812,6 @@ nav button[aria-current='page'] {
   top: 16px;
   right: 16px;
   color: var(--accent);
-  fill: currentColor;
 }
 .recommendation .meta {
   font-size: var(--text-sm);

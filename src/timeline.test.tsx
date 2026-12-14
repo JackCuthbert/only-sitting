@@ -5,14 +5,15 @@ import { Timeline } from './timeline'
 
 function Harness() {
   const [offsets, setOffsets] = useState([0, 600, 1200, 1800])
+  const [selected, setSelected] = useState<number | null>(null)
   return (
     <Timeline
       duration={1800}
       offsets={offsets}
       sound="temple"
       endSound="temple"
-      selected={null}
-      onSelect={() => {}}
+      selected={selected}
+      onSelect={setSelected}
       onChange={setOffsets}
     />
   )
@@ -58,5 +59,46 @@ describe('Timeline', () => {
     fireEvent.pointerUp(track)
 
     expect(bells()).toHaveLength(3)
+  })
+
+  it('removes a bell when it is double-clicked', () => {
+    render(<Harness />)
+    const track = screen.getByRole('group')
+    track.setPointerCapture = () => {}
+    vi.spyOn(track, 'getBoundingClientRect').mockReturnValue(
+      new DOMRect(0, 0, 300, 58),
+    )
+    const bells = () => [...track.querySelectorAll('[data-bell]')]
+    const bell = bells()[1]
+    if (!bell) throw new Error('no bell')
+
+    fireEvent.pointerDown(bell, { clientX: 100, clientY: 30 })
+    // A little jitter is still a click.
+    fireEvent.pointerMove(track, { clientX: 102, clientY: 31 })
+    fireEvent.pointerUp(track)
+    expect(bells()).toHaveLength(4)
+
+    fireEvent.pointerDown(bell, { clientX: 100, clientY: 30 })
+    fireEvent.pointerUp(track)
+    expect(bells()).toHaveLength(3)
+  })
+
+  it('shows the tip only while a bell is hovered', () => {
+    render(<Harness />)
+    const track = screen.getByRole('group')
+    track.setPointerCapture = () => {}
+    vi.spyOn(track, 'getBoundingClientRect').mockReturnValue(
+      new DOMRect(0, 0, 300, 58),
+    )
+    const bell = track.querySelectorAll('[data-bell]')[1]
+    if (!bell) throw new Error('no bell')
+
+    fireEvent.pointerMove(bell, { clientX: 100, clientY: 30 })
+    fireEvent.pointerDown(bell, { clientX: 100, clientY: 30 })
+    fireEvent.pointerUp(track)
+    expect(track.querySelector('.chill-track-tip')).not.toBeNull()
+
+    fireEvent.pointerLeave(track)
+    expect(track.querySelector('.chill-track-tip')).toBeNull()
   })
 })

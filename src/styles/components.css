@@ -23,7 +23,6 @@
   flex: none;
   width: 1.1em;
   height: 1.1em;
-  stroke-width: 1.75;
 }
 .btn:not(:disabled):hover {
   background: var(--bg);
@@ -974,6 +973,33 @@ div.drill-row {
 .drill-summary {
   font-size: var(--text-sm);
   color: var(--muted);
+}
+/* A session's summary: each part an icon and its text, wrapping between
+   parts. A long part, such as a video title, ends in an ellipsis. */
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+}
+.summary-part {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  max-width: 100%;
+}
+.summary-part > svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+.summary-part > svg[class*='chill-bell-'] {
+  color: var(--c);
+}
+.summary-part > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .drill-chevron {
   flex: none;

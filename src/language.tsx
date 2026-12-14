@@ -1,4 +1,4 @@
-import { LuCheck, LuExternalLink, LuLanguages } from 'react-icons/lu'
+import { PiCheck, PiArrowSquareOut, PiTranslate } from 'react-icons/pi'
 import { useTranslation } from 'react-i18next'
 import { Menu } from '@base-ui/react/menu'
 import { languageName, LANGUAGES, resolveLanguage } from './i18n'
@@ -24,7 +24,7 @@ export function LanguageMenu() {
         className="language-trigger"
         aria-label={t('languageMenu.label', { name: languageName(current) })}
       >
-        <LuLanguages />
+        <PiTranslate />
         <span className="language-name">{languageName(current)}</span>
       </Menu.Trigger>
       <Menu.Portal>
@@ -49,7 +49,7 @@ export function LanguageMenu() {
                   closeOnClick
                 >
                   <Menu.RadioItemIndicator className="menu-check" keepMounted>
-                    <LuCheck />
+                    <PiCheck />
                   </Menu.RadioItemIndicator>
                   {languageName(code)}
                 </Menu.RadioItem>
@@ -62,7 +62,7 @@ export function LanguageMenu() {
               target="_blank"
               rel="noreferrer"
             >
-              <LuExternalLink />
+              <PiArrowSquareOut />
               {t('languageMenu.help')}
             </Menu.LinkItem>
           </Menu.Popup>

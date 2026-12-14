@@ -1,34 +1,50 @@
 import {
-  LuBell,
-  LuChevronLeft,
-  LuChevronRight,
-  LuBird,
-  LuCloudRain,
-  LuDroplets,
-  LuMoon,
-  LuShell,
-  LuWind,
-  LuCloudLightning,
-  LuFlame,
-  LuSailboat,
-  LuTrainFront,
-  LuBuilding2,
-  LuCoffee,
-  LuAudioLines,
-  LuAudioWaveform,
-  LuCheck,
-  LuBellRing,
-  LuLeaf,
-  LuMonitorPlay,
-  LuPencil,
-  LuPlay,
-  LuPlus,
-  LuSquare,
-  LuTrash2,
-  LuVolumeX,
-  LuWaves,
-  LuX,
-} from 'react-icons/lu'
+  PiBellRinging,
+  PiCaretLeft,
+  PiCaretRight,
+  PiBird,
+  PiCloudRain,
+  PiDrop,
+  PiMoon,
+  PiWaves,
+  PiWind,
+  PiCloudLightning,
+  PiFlame,
+  PiSailboat,
+  PiTrain,
+  PiBuildings,
+  PiCoffee,
+  PiWaveform,
+  PiWaveTriangle,
+  PiCheck,
+  PiVideo,
+  PiPencilSimple,
+  PiPlay,
+  PiPlus,
+  PiStop,
+  PiTimer,
+  PiTrash,
+  PiSpeakerHigh,
+  PiX,
+  PiBirdDuotone,
+  PiDropDuotone,
+  PiWindDuotone,
+  PiCloudRainDuotone,
+  PiWavesDuotone,
+  PiMoonDuotone,
+  PiCloudLightningDuotone,
+  PiFlameDuotone,
+  PiSailboatDuotone,
+  PiTrainDuotone,
+  PiBuildingsDuotone,
+  PiCoffeeDuotone,
+  PiWaveTriangleDuotone,
+  PiWaveformDuotone,
+  PiSpeakerXDuotone,
+  PiBellRingingDuotone,
+  PiVideoDuotone,
+} from 'react-icons/pi'
+import type { IconType } from 'react-icons'
 import {
   Fragment,
   startTransition,
@@ -49,6 +65,7 @@ import {
   type AmbienceId,
   type Mix,
 } from './ambience'
+import { BELL_ICONS, BELL_ICONS_DUOTONE } from './bells'
 import i18n from './i18n'
 import {
   bellName,
@@ -113,37 +130,122 @@ export const underVideo = (setup: Setup, videos: Video[]) =>
 export const guidedVideo = (setup: Setup, videos: Video[]) =>
   videos.find((v) => v.youtubeId === setup.videoId && !v.bells)
 
-// What plays under the bells: the background video, else the sounds.
-const ambienceText = (setup: Setup, videos: Video[]) => {
-  const video = underVideo(setup, videos)
-  return video ? (video.title ?? video.youtubeId) : mixText(setup.ambience)
+// One part of a session's summary: an icon and its text, or the bells, each
+// with its icon in its colour.
+export interface SummaryPart {
+  text: string
+  icon?: IconType
+  bells?: BellSound[]
 }
 
-// What Session settings holds: the length, the bell pattern and the bells.
-function timing(setup: Setup) {
+// What Session settings holds: the length, the bells and the bell sounds.
+// Without length, the parts leave out the length.
+function timingParts(setup: Setup, length = true): SummaryPart[] {
   const { t } = i18n
   const bells =
-    setup.sound === setup.endSound
-      ? shortBell(setup.sound)
-      : t('setup.bellsThen', {
-          first: shortBell(setup.sound),
-          last: shortBell(setup.endSound),
-        })
+    setup.endSound === setup.sound
+      ? [setup.sound]
+      : [setup.sound, setup.endSound]
   return [
-    t('common.minutes', { n: setup.minutes }),
-    patternLabel(setup.offsets, setup.minutes * 60),
-    bells,
-  ].join(' · ')
+    ...(length
+      ? [{ icon: PiTimer, text: t('common.minutes', { n: setup.minutes }) }]
+      : []),
+    {
+      icon: PiBellRinging,
+      text: t('setup.bellCount', {
+        count: setup.offsets.length,
+        pattern: patternLabel(setup.offsets, setup.minutes * 60),
+      }),
+    },
+    {
+      text:
+        bells.length > 1
+          ? t('setup.bellThen', {
+              first: shortBell(setup.sound),
+              last: shortBell(setup.endSound),
+            })
+          : shortBell(setup.sound),
+      bells,
+    },
+  ]
 }
 
-export function summary(setup: Setup, videos: Video[]) {
+// The whole session: for bells, the timing then what plays under them.
+export function summaryParts(
+  setup: Setup,
+  videos: Video[],
+  length = true,
+): SummaryPart[] {
   const { t } = i18n
   if (setup.source === 'video')
-    return t('common.videoLine', {
-      title: guidedVideo(setup, videos)?.title ?? t('setup.noVideo'),
-    })
-  const ambience = ambienceText(setup, videos)
-  return [timing(setup), ...(ambience ? [ambience] : [])].join(' · ')
+    return [
+      {
+        icon: PiVideo,
+        text: guidedVideo(setup, videos)?.title ?? t('setup.noVideo'),
+      },
+    ]
+  const video = underVideo(setup, videos)
+  const sounds = mixText(setup.ambience)
+  return [
+    ...timingParts(setup, length),
+    ...(video
+      ? [{ icon: PiVideo, text: video.title ?? video.youtubeId }]
+      : sounds
+        ? [{ icon: PiSpeakerHigh, text: sounds }]
+        : []),
+  ]
+}
+
+const partsText = (parts: SummaryPart[]) =>
+  parts.map((part) => part.text).join(' · ')
+
+const timing = (setup: Setup) => partsText(timingParts(setup))
+
+export const summary = (setup: Setup, videos: Video[]) =>
+  partsText(summaryParts(setup, videos))
+
+// A summary as icons and text, without separators, for the Sit screen; it
+// wraps between parts.
+export function Summary({ parts }: { parts: SummaryPart[] }) {
+  return (
+    <span className="summary">
+      {parts.map(({ icon: Icon, text, bells }) => (
+        <span key={text} className="summary-part">
+          {bells ? (
+            <BellText text={text} bells={bells} />
+          ) : (
+            <>
+              {Icon ? <Icon aria-hidden="true" /> : null}
+              <span>{text}</span>
+            </>
+          )}
+        </span>
+      ))}
+    </span>
+  )
+}
+
+// Puts each bell's icon before its name in the text, so the words around the
+// names keep the language's order.
+function BellText({ text, bells }: { text: string; bells: BellSound[] }) {
+  const marks = bells
+    .map((bell) => ({ bell, at: text.indexOf(shortBell(bell)) }))
+    .toSorted((a, b) => a.at - b.at)
+  const lead = text.slice(0, marks[0]?.at).trim()
+  return (
+    <>
+      {lead ? <span>{lead}</span> : null}
+      {marks.map(({ bell, at }, index) => {
+        const Icon = BELL_ICONS[bell]
+        return (
+          <Fragment key={bell}>
+            <Icon className={`chill-bell-${bell}`} aria-hidden="true" />
+            <span>{text.slice(at, marks[index + 1]?.at).trim()}</span>
+          </Fragment>
+        )
+      })}
+    </>
+  )
 }
 
 const change = (next: Partial<Setup>) =>
@@ -182,27 +284,45 @@ function BellPreview({ sound, volume }: { sound: BellSound; volume: number }) {
       })}
       onClick={() => setPlaying((p) => !p)}
     >
-      {playing ? <LuSquare /> : <LuPlay />}
+      {playing ? <PiStop /> : <PiPlay />}
       {playing ? t('setup.stop') : t('setup.play')}
     </Button>
   )
 }
 
 export const AMBIENCE_ICONS = {
-  birds: LuBird,
-  stream: LuDroplets,
-  wind: LuWind,
-  rain: LuCloudRain,
-  waves: LuShell,
-  summerNight: LuMoon,
-  storm: LuCloudLightning,
-  fireplace: LuFlame,
-  boat: LuSailboat,
-  train: LuTrainFront,
-  city: LuBuilding2,
-  coffeeShop: LuCoffee,
-  whiteNoise: LuAudioWaveform,
-  pinkNoise: LuAudioLines,
+  birds: PiBird,
+  stream: PiDrop,
+  wind: PiWind,
+  rain: PiCloudRain,
+  waves: PiWaves,
+  summerNight: PiMoon,
+  storm: PiCloudLightning,
+  fireplace: PiFlame,
+  boat: PiSailboat,
+  train: PiTrain,
+  city: PiBuildings,
+  coffeeShop: PiCoffee,
+  whiteNoise: PiWaveTriangle,
+  pinkNoise: PiWaveform,
+}
+
+// Duotone icons for the larger Sound mixer tiles.
+const AMBIENCE_ICONS_DUOTONE = {
+  birds: PiBirdDuotone,
+  stream: PiDropDuotone,
+  wind: PiWindDuotone,
+  rain: PiCloudRainDuotone,
+  waves: PiWavesDuotone,
+  summerNight: PiMoonDuotone,
+  storm: PiCloudLightningDuotone,
+  fireplace: PiFlameDuotone,
+  boat: PiSailboatDuotone,
+  train: PiTrainDuotone,
+  city: PiBuildingsDuotone,
+  coffeeShop: PiCoffeeDuotone,
+  whiteNoise: PiWaveTriangleDuotone,
+  pinkNoise: PiWaveformDuotone,
 }
 
 // Plays the mix while the sheet is open, and follows changes to it.
@@ -236,7 +356,7 @@ function MixPreview({ mix }: { mix: Mix }) {
       disabled={empty && !playing}
       onClick={toggle}
     >
-      {playing ? <LuSquare /> : <LuPlay />}
+      {playing ? <PiStop /> : <PiPlay />}
       {playing ? t('ambience.stop') : t('ambience.play')}
     </Button>
   )
@@ -263,7 +383,7 @@ function DrillRow({
   return (
     <button type="button" className="drill-row" onClick={onOpen}>
       {text}
-      <LuChevronRight className="drill-chevron" aria-hidden="true" />
+      <PiCaretRight className="drill-chevron" aria-hidden="true" />
     </button>
   )
 }
@@ -324,13 +444,13 @@ function AmbienceSection({
           aria-label={t('ambience.title')}
         >
           <AmbienceTile
-            icon={<LuVolumeX />}
+            icon={<PiSpeakerXDuotone />}
             label={t('ambience.off')}
             checked={on.length === 0}
             onChange={() => change({ ambience: {} })}
           />
           {AMBIENCE.map((id) => {
-            const Icon = AMBIENCE_ICONS[id]
+            const Icon = AMBIENCE_ICONS_DUOTONE[id]
             return (
               <AmbienceTile
                 key={id}
@@ -397,11 +517,9 @@ function AmbienceSection({
   )
 }
 
-const BELL_ICONS = { temple: LuBellRing, bowl: LuWaves, zen: LuLeaf }
-
 const bellOptions = (): RadioOption<BellSound>[] =>
   SOUNDS.map((s) => {
-    const Icon = BELL_ICONS[s]
+    const Icon = BELL_ICONS_DUOTONE[s]
     return {
       value: s,
       icon: <Icon className={`bell-icon chill-bell-${s}`} />,
@@ -449,7 +567,7 @@ function PresetSection({
             variant={editing ? 'secondary' : 'ghost'}
             onClick={() => setEditing(!editing)}
           >
-            {editing ? <LuCheck /> : <LuPencil />}
+            {editing ? <PiCheck /> : <PiPencilSimple />}
             {editing ? t('common.done') : t('setup.edit')}
           </Button>
         }
@@ -491,7 +609,7 @@ function PresetSection({
                   aria-label={t('setup.deleteName', { name: p.name })}
                   onClick={() => setRemoving(p)}
                 >
-                  <LuTrash2 />
+                  <PiTrash />
                 </Button>
               </div>
             ))}
@@ -634,7 +752,7 @@ function VideoSection({
                 aria-label={t('setup.addVideo')}
                 onClick={onLibrary}
               >
-                <LuPlus />
+                <PiPlus />
               </a>
             </Tooltip>
           </span>
@@ -650,7 +768,7 @@ function VideoSection({
               className={buttonClass('secondary', 'sm')}
               onClick={onLibrary}
             >
-              <LuPlus />
+              <PiPlus />
               {t('setup.addVideo')}
             </a>
           }
@@ -681,7 +799,7 @@ function VideoSection({
                   ? [
                       {
                         value: NO_VIDEO,
-                        icon: <LuVolumeX />,
+                        icon: <PiSpeakerXDuotone />,
                         label: t('setup.noBackground'),
                       },
                     ]
@@ -961,7 +1079,7 @@ export function SetupSheet({
               <span className="field-actions">
                 <OptionsMenu label={t('setup.bellOptions')} tooltip small>
                   <MenuSwitch
-                    icon={<LuBell />}
+                    icon={<PiBellRinging />}
                     label={t('setup.sameClosing')}
                     checked={!split}
                     onChange={(same) => {
@@ -1022,13 +1140,13 @@ export function SetupSheet({
         options={[
           {
             value: 'bells',
-            icon: <LuBell />,
+            icon: <PiBellRingingDuotone />,
             label: t('setup.bells'),
             meta: t('setup.bellsMeta'),
           },
           {
             value: 'video',
-            icon: <LuMonitorPlay />,
+            icon: <PiVideoDuotone />,
             label: t('setup.video'),
             meta: t('setup.videoMeta'),
           },
@@ -1070,7 +1188,7 @@ export function SetupSheet({
                   aria-label={t('common.back')}
                   onClick={() => setDrill({ view: null, dir: 'out' })}
                 >
-                  <LuChevronLeft />
+                  <PiCaretLeft />
                 </Button>
               ) : null}
               <Drawer.Title className="sheet-title">
@@ -1086,7 +1204,7 @@ export function SetupSheet({
                 className={`${buttonClass('ghost')} btn-icon`}
                 aria-label={t('common.close')}
               >
-                <LuX />
+                <PiX />
               </Drawer.Close>
             </div>
             <Drawer.Content
