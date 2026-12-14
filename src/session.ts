@@ -93,7 +93,8 @@ export function useSession(
   const ring = (offset: number) => {
     const sound = bellKind(setup, offset)
     const last = offset === setup.offsets.at(-1)
-    playBell(sound, last, volume)
+    // The closing bell is struck three times.
+    playBell(sound, last, volume, last ? 3 : 1)
     setPulse((p) => ({ key: (p?.key ?? 0) + 1, sound }))
   }
 

@@ -2,6 +2,7 @@ import { act, cleanup, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { VideoControl } from './player'
 import { useSession, type RunVideo } from './session'
+import { playBell } from './sounds'
 import { defaults, getData, update, type Setup } from './store'
 import { PLAYER_STATE } from './youtube'
 
@@ -44,6 +45,11 @@ describe('useSession', () => {
         completed: true,
         bellOffsets: [0, 60],
       },
+    ])
+    // The first bell rings once; the closing bell three times.
+    expect(vi.mocked(playBell).mock.calls).toEqual([
+      [setup.sound, false, 100, 1],
+      [setup.endSound, true, 100, 3],
     ])
   })
 
