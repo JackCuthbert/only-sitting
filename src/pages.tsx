@@ -1,23 +1,23 @@
 import {
-  LuBell,
-  LuCheck,
-  LuDownload,
-  LuExternalLink,
-  LuLink,
-  LuGithub,
-  LuHeart,
-  LuListVideo,
-  LuMonitor,
-  LuMoon,
-  LuPlus,
-  LuSmartphone,
-  LuSquarePlay,
-  LuSun,
-  LuTrash2,
-  LuTv,
-  LuUpload,
-  LuUserRound,
-} from 'react-icons/lu'
+  PiBellRinging,
+  PiCheck,
+  PiDownloadSimple,
+  PiArrowSquareOut,
+  PiLink,
+  PiGithubLogo,
+  PiHeartFill,
+  PiPlaylist,
+  PiMonitorDuotone,
+  PiMoonDuotone,
+  PiPlus,
+  PiDeviceMobile,
+  PiVideo,
+  PiSunDuotone,
+  PiTrash,
+  PiTelevision,
+  PiUploadSimple,
+  PiUser,
+} from 'react-icons/pi'
 import { useRef, useState, type FormEvent } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { AMBIENCE, ambienceName, type AmbienceId } from './ambience'
@@ -124,7 +124,7 @@ function BackupSection() {
           meta={t('backup.exportMeta')}
           aside={
             <Button size="sm" onClick={download}>
-              <LuDownload />
+              <PiDownloadSimple />
               {t('backup.export')}
             </Button>
           }
@@ -134,7 +134,7 @@ function BackupSection() {
           meta={t('backup.importMeta')}
           aside={
             <Button size="sm" onClick={() => file.current?.click()}>
-              <LuUpload />
+              <PiUploadSimple />
               {t('backup.import')}
             </Button>
           }
@@ -236,7 +236,7 @@ function VideoOptions({
       }}
     >
       <MenuSwitch
-        icon={<LuBell />}
+        icon={<PiBellRinging />}
         label={t('library.bells')}
         checked={video.bells === true}
         onChange={(bells) =>
@@ -244,7 +244,7 @@ function VideoOptions({
         }
       />
       <MenuLink
-        icon={<LuExternalLink />}
+        icon={<PiArrowSquareOut />}
         href={watchUrl(video.youtubeId)}
         onClick={() => setOpen(false)}
       >
@@ -254,7 +254,7 @@ function VideoOptions({
           HTTP on a home network. */}
       {'clipboard' in navigator ? (
         <MenuButton
-          icon={copied ? <LuCheck /> : <LuLink />}
+          icon={copied ? <PiCheck /> : <PiLink />}
           onClick={() => {
             navigator.clipboard.writeText(watchUrl(video.youtubeId)).then(
               () => setCopied(true),
@@ -266,7 +266,7 @@ function VideoOptions({
         </MenuButton>
       ) : null}
       <MenuButton
-        icon={<LuTrash2 />}
+        icon={<PiTrash />}
         danger
         onClick={() => {
           setOpen(false)
@@ -328,7 +328,7 @@ export function Library() {
                 onChange={(e) => setText(e.currentTarget.value)}
               />
               <Button type="submit">
-                <LuPlus />
+                <PiPlus />
                 {t('library.addButton')}
               </Button>
             </form>
@@ -375,7 +375,7 @@ export function Library() {
                   <span className="video-card-badges">
                     {video.bells ? (
                       <Badge>
-                        <LuBell aria-hidden="true" />
+                        <PiBellRinging aria-hidden="true" />
                         {t('library.withBells')}
                       </Badge>
                     ) : null}
@@ -760,7 +760,11 @@ function CreditLine({ credit: c }: { credit: Credit }) {
   )
 }
 
-const THEME_ICONS = { system: LuMonitor, light: LuSun, dark: LuMoon }
+const THEME_ICONS = {
+  system: PiMonitorDuotone,
+  light: PiSunDuotone,
+  dark: PiMoonDuotone,
+}
 
 export function Settings() {
   const { t } = useTranslation()
@@ -814,11 +818,11 @@ export function Settings() {
 }
 
 const KINDS = {
-  video: LuSquarePlay,
-  playlist: LuListVideo,
-  person: LuUserRound,
-  app: LuSmartphone,
-  channel: LuTv,
+  video: PiVideo,
+  playlist: PiPlaylist,
+  person: PiUser,
+  app: PiDeviceMobile,
+  channel: PiTelevision,
 }
 
 const RECOMMENDED: {
@@ -913,7 +917,7 @@ export function About() {
             target="_blank"
             rel="noreferrer"
           >
-            <LuGithub />
+            <PiGithubLogo />
             GitHub
           </a>
         }
@@ -956,7 +960,7 @@ export function About() {
                 {v.title}
               </a>
               {v.loved ? (
-                <LuHeart className="loved" aria-hidden="true" />
+                <PiHeartFill className="loved" aria-hidden="true" />
               ) : null}
               {v.meta ? <div className="meta">{v.meta}</div> : null}
               {v.text ? <p>{v.text}</p> : null}

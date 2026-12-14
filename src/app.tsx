@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useState } from 'react'
 import { IconContext } from 'react-icons'
-import { LuBell, LuMenu } from 'react-icons/lu'
+import { LuBell } from 'react-icons/lu'
+import { PiList } from 'react-icons/pi'
 import { Menu } from '@base-ui/react/menu'
 import { useTranslation } from 'react-i18next'
 import i18n, { resolveLanguage } from './i18n'
@@ -79,7 +80,7 @@ export function App() {
               className="page-menu-trigger"
               aria-label={t('nav.menu')}
             >
-              <LuMenu />
+              <PiList />
             </Menu.Trigger>
             <Menu.Portal>
               <Menu.Positioner

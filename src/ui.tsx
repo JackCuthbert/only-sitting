@@ -1,4 +1,4 @@
-import { LuEllipsis, LuInfo, LuMinus, LuPlus } from 'react-icons/lu'
+import { PiDotsThree, PiInfo, PiMinus, PiPlus } from 'react-icons/pi'
 import {
   useId,
   ViewTransition,
@@ -215,7 +215,7 @@ export function Stepper({
         disabled={index <= 0}
         onClick={() => step(-1)}
       >
-        <LuMinus />
+        <PiMinus />
       </Button>
       <output aria-live="polite">{format(value)}</output>
       <Button
@@ -224,7 +224,7 @@ export function Stepper({
         disabled={index < 0 || index >= values.length - 1}
         onClick={() => step(1)}
       >
-        <LuPlus />
+        <PiPlus />
       </Button>
     </div>
   )
@@ -336,7 +336,7 @@ export function OptionsMenu({
       className={`${buttonClass('ghost', small ? 'sm' : 'md')} btn-icon`}
       aria-label={label}
     >
-      <LuEllipsis />
+      <PiDotsThree />
     </Popover.Trigger>
   )
   return (
@@ -449,7 +449,7 @@ export function Infotip({
         className={`${buttonClass('ghost', 'sm')} btn-icon`}
         aria-label={label}
       >
-        <LuInfo />
+        <PiInfo />
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Positioner
