@@ -41,9 +41,14 @@
       "tone": "Medium tone"
     },
     "zen": {
-      "name": "Zen Bell",
-      "short": "Zen",
-      "tone": "High tone"
+      "name": "Bright Tibetan Bell",
+      "short": "Tibetan Bright",
+      "tone": "Bright tone"
+    },
+    "deep": {
+      "name": "Tibetan Singing Bowl",
+      "short": "Tibetan Bowl",
+      "tone": "Deep tone"
     }
   },
   "seeds": {

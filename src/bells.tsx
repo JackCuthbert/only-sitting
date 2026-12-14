@@ -4,6 +4,8 @@ import {
   PiFlowerLotusDuotone,
   PiMountains,
   PiMountainsDuotone,
+  PiSpiral,
+  PiSpiralDuotone,
 } from 'react-icons/pi'
 import type { BellSound } from './model'
 
@@ -36,9 +38,11 @@ export const BELL_ICONS: Record<BellSound, IconType> = {
   temple: PiMountains,
   bowl: bowl([BOWL_LINE]),
   zen: PiFlowerLotus,
+  deep: PiSpiral,
 }
 export const BELL_ICONS_DUOTONE: Record<BellSound, IconType> = {
   temple: PiMountainsDuotone,
   bowl: bowl([BOWL_FILL, BOWL_LINE]),
   zen: PiFlowerLotusDuotone,
+  deep: PiSpiralDuotone,
 }

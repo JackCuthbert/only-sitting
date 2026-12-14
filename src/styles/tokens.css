@@ -10,7 +10,8 @@
   --orange: light-dark(#e2561d, #f07a45);
   --green: light-dark(#4c8c5c, #7fc49a);
   --blue: light-dark(#3b6ea8, #8fb3e0);
-  --yellow: light-dark(#a87a0a, #e2bd5a);
+  /* A bell colour beside the Rams colours. */
+  --violet: light-dark(#7a5cc0, #b9a2ec);
 
   --bg: light-dark(#f2f1ee, #262624);
   --ink: light-dark(#1f1f1e, #ebe9e4);
@@ -39,7 +40,8 @@
   --temple: var(--blue);
   --bowl: var(--orange);
   --wave: light-dark(#8a8884, #8f8d88);
-  --zen: var(--yellow);
+  --zen: var(--violet);
+  --deep: var(--ink);
   --shadow-lg: light-dark(#1f1f1e26, #00000080);
   --scrim: light-dark(#1f1f1e33, #00000066);
   /* A panel: a thin border. */
