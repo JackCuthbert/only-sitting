@@ -212,5 +212,11 @@ describe('storage', () => {
     ).toMatchObject({
       theme: 'dark',
     })
+
+    // Clear all data removes both keys.
+    localStorage.setItem('chill', '{}')
+    store.clearData()
+    expect(localStorage.getItem('only-sitting')).toBeNull()
+    expect(localStorage.getItem('chill')).toBeNull()
   })
 })

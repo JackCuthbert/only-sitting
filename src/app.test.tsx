@@ -774,4 +774,24 @@ describe('App', () => {
       screen.getAllByRole('button', { name: / at 0:00$| at 30:00$/ }),
     ).toHaveLength(2)
   })
+
+  it('clears all data from Settings after asking', async () => {
+    const reload = vi.fn()
+    vi.stubGlobal('location', {
+      hash: location.hash,
+      pathname: location.pathname,
+      reload,
+    })
+    update((data) => data)
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: 'Settings' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Clear' }))
+    expect(localStorage.getItem('only-sitting')).not.toBeNull()
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Clear all data' }),
+    )
+    expect(localStorage.getItem('only-sitting')).toBeNull()
+    expect(reload).toHaveBeenCalled()
+    vi.unstubAllGlobals()
+  })
 })

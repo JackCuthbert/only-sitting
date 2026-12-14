@@ -28,6 +28,7 @@ import { helpUrl } from './language'
 import { bellName, formatClock, patternLabel } from './model'
 import { stats } from './stats'
 import {
+  clearData,
   exportFile,
   getData,
   importFile,
@@ -97,6 +98,7 @@ function BackupSection() {
   const { t } = useTranslation()
   const file = useRef<HTMLInputElement>(null)
   const [message, setMessage] = useState<{ text: string; error?: boolean }>()
+  const [clearing, setClearing] = useState(false)
 
   const load = async (picked: File) => {
     try {
@@ -140,7 +142,32 @@ function BackupSection() {
             </Button>
           }
         />
+        <Row
+          name={t('backup.clearTitle')}
+          meta={t('backup.clearMeta')}
+          aside={
+            <Button
+              size="sm"
+              variant="danger"
+              onClick={() => setClearing(true)}
+            >
+              <PiTrash />
+              {t('backup.clear')}
+            </Button>
+          }
+        />
       </Panel>
+      <Confirm
+        open={clearing}
+        title={t('backup.clearConfirm')}
+        description={t('backup.clearText')}
+        action={t('backup.clearTitle')}
+        onConfirm={() => {
+          clearData()
+          location.reload()
+        }}
+        onClose={() => setClearing(false)}
+      />
       {message ? (
         <Note tone={message.error ? 'error' : 'muted'} role="status">
           {message.text}

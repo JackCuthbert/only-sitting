@@ -321,6 +321,13 @@ export function update(change: (current: Data) => Data) {
   for (const listener of listeners) listener()
 }
 
+// Removes every saved thing from this browser. The caller reloads the page,
+// so the app starts as it does on a first visit.
+export function clearData() {
+  localStorage.removeItem(KEY)
+  localStorage.removeItem(OLD_KEY)
+}
+
 export const updateVideo = (id: string, change: (video: Video) => Video) =>
   update((current) => ({
     ...current,
