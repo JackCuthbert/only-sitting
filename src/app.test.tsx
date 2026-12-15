@@ -279,7 +279,7 @@ describe('App', () => {
         .disabled,
     ).toBe(true)
 
-    // The Library link closes the sheet as it leaves.
+    // The Library link closes the dialog and the sheet as it leaves.
     fireEvent.click(within(bells).getByRole('link', { name: 'Library' }))
     await waitFor(() => expect(location.hash).toBe('#/library'))
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())

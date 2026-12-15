@@ -29,6 +29,7 @@ a:not([class]) {
   color: inherit;
   text-decoration: underline 1px var(--accent);
   text-underline-offset: 3px;
+  transition: text-decoration-thickness 0.1s var(--ease);
 }
 a:not([class]):hover {
   text-decoration-thickness: 2px;

@@ -810,7 +810,7 @@ nav button[aria-current='page'] {
   vertical-align: -3px;
   color: var(--muted);
 }
-.recommendation .name {
+.recommendation > a {
   font-weight: 600;
 }
 .recommendation .loved {
@@ -955,14 +955,6 @@ nav button[aria-current='page'] {
 }
 .prose p {
   margin: 12px 0;
-}
-.page a:not(.btn) {
-  color: inherit;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-.page a:not(.btn):hover {
-  color: var(--ink);
 }
 /* On a wide page, cards share the full row. */
 .page .radios-cards {
