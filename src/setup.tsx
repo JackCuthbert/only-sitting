@@ -690,7 +690,8 @@ function VideoOptions({
 
 // A video list: the videos for a video session, or with bells, the videos
 // marked for bells. The + button adds a video without leaving the sheet; its
-// dialog links to the Library, and onLibrary closes the sheet as it leaves.
+// dialog links to the Library. The Library links close the dialog, and
+// onLibrary closes the sheet, as the page changes behind them.
 function VideoSection({
   value,
   bells,
@@ -718,7 +719,15 @@ function VideoSection({
   const [changing, setChanging] = useState(false)
   const [adding, setAdding] = useState(false)
   // oxlint-disable-next-line jsx-a11y/anchor-has-content -- Trans fills it
-  const libraryLink = <a href="#/library" onClick={onLibrary} />
+  const libraryLink = (
+    <a
+      href="#/library"
+      onClick={() => {
+        setAdding(false)
+        onLibrary()
+      }}
+    />
+  )
   const listing = changing || !picked
   const option = (v: Video) => ({
     value: v.youtubeId,

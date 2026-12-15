@@ -1113,7 +1113,7 @@ export function About() {
           {RECOMMENDED.map((v) => (
             <Panel key={v.url} className="recommendation">
               <KindIcon kind={v.kind} />
-              <a className="name" href={v.url} target="_blank" rel="noreferrer">
+              <a href={v.url} target="_blank" rel="noreferrer">
                 {v.title}
               </a>
               {v.loved ? (
